@@ -1,24 +1,64 @@
-# Smart Language Studio
+# Montanha Language AI
 
-Smart Language é o nome do meu aplicativo de aprendizado linguístico. Inicie criando uma página em branco com um minusculo Smart Language no meio dela
+Plataforma de aprendizado de idiomas com IA do Ecossistema Montanha, focada em **micro-aprendizado de alta retenção**: treinos diários de 5 minutos com imersão contextual, repetição espaçada (SRS), reconhecimento de padrões de conversação e correção de pronúncia e gramática, com tutores de IA, streaks de aprendizado e histórico de respostas.
 
-This project was built with [Lovable](https://lovable.dev).
+- **Produção:** https://montanha-language-ai.vercel.app
+- **Guia técnico completo:** [DEV_GUIDE.md](DEV_GUIDE.md) — arquitetura, regras críticas de build/deploy e troubleshooting.
+- **Regras específicas deste projeto para agentes:** [docs/AGENTS-PROJETO.md](docs/AGENTS-PROJETO.md) (complementa o [AGENTS.md](AGENTS.md) genérico do ecossistema).
 
-## Build with Lovable
+## Stack
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/1e9043b8-332d-4aa0-89c5-b0b6ce5f03bd).
+TanStack Start (SSR via Nitro, preset Vercel) + React 19 + TanStack Router + Tailwind CSS v4 + Supabase + tutores de IA. Gerenciador de pacotes **Bun** (não npm). Testes E2E com Playwright (`e2e/`, `tests/`).
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+## Desenvolvimento local
 
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+```bash
+bun install        # instalar dependências
+bun run dev        # servidor de desenvolvimento
+bun run build      # build de produção (vite build + scripts/postbuild.mjs)
+bun run test:e2e   # testes E2E com Playwright
+bun run lint       # eslint
+bun run format     # prettier
 ```
+
+Pré-requisito: Bun. Não use `npm i` / `npm run dev` — o projeto usa Bun + TanStack Start.
+
+## Variáveis de ambiente
+
+Copie `.env.example` para `.env` e preencha. Variáveis confirmadas no código (`src/services/ecosystem-auth-service.ts`, `src/components/MasterAdminDashboard.tsx`, roteador de LLM):
+
+| Variável | Uso |
+|---|---|
+| `VITE_SUPABASE_URL` | URL do projeto Supabase |
+| `VITE_SUPABASE_ANON_KEY` | Chave anônima/publicável do Supabase (aceita também `VITE_SUPABASE_PUBLISHABLE_KEY`) |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Alias aceito para a chave do Supabase |
+| `VITE_GEMINI_API_KEY` | Provedor de IA |
+| `VITE_GROQ_API_KEY` | Provedor de IA |
+| `VITE_CEREBRAS_API_KEY` | Provedor de IA |
+| `VITE_SAMBANOVA_API_KEY` | Provedor de IA |
+| `VITE_OPENROUTER_API_KEY` | Provedor de IA |
+
+## Build e deploy
+
+- Deploy na Vercel (time `Ecossistema Montanha`, plano Hobby), `vercel.json` com `buildCommand: bun run build`.
+- Commite com o autor `Coach-Montanha <Coach-Montanha@users.noreply.github.com>` — a Vercel bloqueia deploys de outros autores.
+- Duas salvaguardas obrigatórias contra o erro 500 no SSR: `"tslib": "^2.8.1"` em `dependencies` e `nitro.externals.inline: ["tslib"]` em `vite.config.ts`. Não remova nenhuma das duas.
+
+Detalhes e troubleshooting em [DEV_GUIDE.md](DEV_GUIDE.md).
+
+## Estrutura
+
+```
+├── src/
+│   ├── routes/          # rotas (index, auth, boost, create, eco, master-admin)
+│   ├── components/      # UI do tutor + ui/ (Radix)
+│   ├── integrations/supabase/  # conexão Supabase
+│   └── services/        # ecosystem-auth-service, serviços de IA
+├── e2e/ tests/          # testes Playwright
+├── public/              # PWA (manifest, sw.js, icons, robots.txt, sitemap.xml)
+└── vite.config.ts       # Vite + Nitro (preset Vercel)
+```
+
+## Licença
+
+[MIT](LICENSE)
